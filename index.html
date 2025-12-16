@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🧪 Quantum Computing – Interaktívny kurz (SK)</title>
+<style>
+  :root{
+    --uifz: 16px; /* základ písma – mení sa A+/A- */
+    --bg:#f9fbff; --fg:#0e1726; --muted:#4b5563; --card:#ffffff; --accent:#6d28d9; --accent-2:#06b6d4;
+    --ok:#10b981; --warn:#f59e0b; --err:#ef4444; --border:#e5e7eb;
+  }
+  body.dark{
+    --bg:#0b1020; --fg:#e5ecff; --muted:#a7b0c4; --card:#11162a; --accent:#a78bfa; --accent-2:#22d3ee;
+    --ok:#34d399; --warn:#fbbf24; --err:#f87171; --border:#25314a;
+    background-image: radial-gradient(1200px 600px at 20% -10%, #1c2541 0%, transparent 60%),
+                      radial-gradient(900px 500px at 110% 10%, #11162a 0%, transparent 55%);
+    background-attachment: fixed;
+  }
+  *{box-sizing:border-box; font-size: inherit;}
+  html{font-size: var(--uifz);}
+  body{
+    margin:0; line-height:1.55; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,Cantarell,"Noto Sans","Helvetica Neue",Arial;
+    color:var(--fg); background:var(--bg)
+  }
+  header{position:sticky; top:0; z-index:10; backdrop-filter:blur(8px);
+         background:color-mix(in srgb, var(--bg) 85%, transparent); border-bottom:1px solid var(--border)}
+  .wrap{max-width:1100px; margin-inline:auto; padding:16px}
+  .title{display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+  .title h1{margin:0; font-size:1.25rem; display:flex; gap:.5rem; align-items:center}
+  .controls{margin-left:auto; display:flex; gap:8px; flex-wrap:wrap}
+  button,.btn, input, select, label, li, p, td, th{font-size: inherit;}
+  button,.btn{border:1px solid var(--border); background:var(--card); color:var(--fg);
+              padding:.55rem .8rem; border-radius:10px; cursor:pointer; transition:.2s}
+  button:hover,.btn:hover{transform:translateY(-1px); box-shadow:0 6px 14px color-mix(in srgb, var(--accent) 20%, transparent)}
+  .accent{background:linear-gradient(135deg,var(--accent),var(--accent-2)); color:#fff; border-color:transparent}
+  .danger{background:linear-gradient(135deg,#ef4444,#f97316); color:#fff; border-color:transparent}
+  .ok{background:linear-gradient(135deg,#10b981,#22c55e); color:#07210f}
+  .muted{background:var(--card); color:var(--muted)}
+  .progress{margin-top:12px; height:12px; border-radius:999px; background:color-mix(in srgb, var(--border) 60%, transparent); overflow:hidden}
+  .bar{height:100%; width:0%; background:linear-gradient(90deg,var(--accent),var(--accent-2)); transition:width .35s}
+  main .card{background:var(--card); border:1px solid var(--border); border-radius:16px;
+             padding:20px; margin:18px auto; max-width:1100px; box-shadow:0 10px 30px color-mix(in srgb, var(--accent) 12%, transparent)}
+  h2{margin-top:0; font-size:1.35rem}
+  .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  .grid-3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px}
+  .grid-4{display:grid; grid-template-columns:repeat(4,1fr); gap:14px}
+  .pill{display:inline-flex; align-items:center; gap:8px; padding:.35rem .7rem; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--muted)}
+  .question{font-weight:600; font-size:1.1rem}
+  .options{margin-top:10px; display:grid; gap:10px}
+  .opt{padding:12px; border-radius:12px; border:1px solid var(--border); background:var(--bg); cursor:pointer}
+  .opt.locked{opacity:.65; cursor:not-allowed}
+  .opt input{margin-right:8px; cursor:pointer}
+  .feedback{margin-top:12px; font-weight:600}
+  .good{color:var(--ok)} .bad{color:var(--err)}
+  .nav{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:14px}
+  .kbd{font-family:ui-monospace,Menlo,Consolas,monospace; background:var(--bg); padding:.2rem .45rem; border-radius:6px; border:1px solid var(--border); color:var(--muted)}
+  .small{font-size:.9rem; color:var(--muted)}
+  .hidden{display:none !important}
+  .badge{padding:.4rem .6rem; border-radius:8px; font-weight:700; color:#083344; background:linear-gradient(90deg,#a7f3d0,#22d3ee)}
+  .tag{padding:.2rem .5rem; border-radius:6px; font-size:.85rem; background:color-mix(in srgb, var(--accent-2) 20%, transparent); color:var(--fg); border:1px solid var(--border)}
+  .hr{border-top:1px dashed var(--border); margin:14px 0}
+  .center{text-align:center}
+  .sr-only{position:absolute!important;height:1px;width:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap;border:0;padding:0;margin:-1px;}
+  .cert-canvas{width:100%; max-width:900px; border-radius:12px; border:1px solid var(--border); background:var(--card)}
+  .notice{background:color-mix(in srgb, var(--accent) 12%, transparent); border-left:5px solid var(--accent); padding:12px; border-radius:8px}
+  .emoji{filter: drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+  .inp, select{width:100%; padding:.6rem .7rem; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--fg)}
+  .code{font-family:ui-monospace,Menlo,Consolas,monospace; background:var(--bg); border:1px dashed var(--border); padding:.4rem .6rem; border-radius:8px}
+  .disabled{opacity:.6; pointer-events:none}
+  .chip{padding:.7rem; border:1px solid var(--border); border-radius:12px; background:var(--bg)}
+  .chip.locked{opacity:.45; filter:grayscale(.4)}
+  .chip h4{margin:.2rem 0; font-size:1.05rem}
+  .chip p{margin:0; font-size:.95rem; color:var(--muted)}
+  details summary{cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="title" role="banner" aria-label="hlavička">
+      <h1>🧪 Quantum Computing – interaktívny kurz <span class="pill">SK 🇸🇰</span></h1>
+      <div class="controls" role="group" aria-label="ovládanie">
+        <button id="btnTheme" class="btn" aria-label="prepínač témy">🌗 Režim</button>
+        <button id="btnFontUp" class="btn" aria-label="väčšie písmo">🔎A+</button>
+        <button id="btnFontDown" class="btn" aria-label="menšie písmo">🔎A−</button>
+        <button id="btnReset" class="btn danger" aria-label="vynulovať progres">🗑️ Reset</button>
+      </div>
+      <div class="right pill" id="statChip">📊 Skóre: 0/0 • 0% • Krok 1/40</div>
+    </div>
+    <div class="progress" aria-label="priebeh kurzu"><div class="bar" id="bar"></div></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- DOMOV -->
+  <section id="screenIntro" class="card" role="region" aria-label="Domov">
+    <h2>👋 Vitajte v kurze kvantového počítania!</h2>
+    <p>Prejdete <b>4 kapitolami</b>. Každá kapitola má <b>teóriu</b> a <b>10 úloh</b>. Po dokončení 10 úloh sa vrátite na Domov, kde sa <b>odomkne ďalšia kapitola</b>. Preskakovanie otázok je vypnuté. Po úspešnom dokončení (≥ <b>80%</b>) získate <span class="badge">🎓 certifikát</span>.</p>
+
+    <div class="grid-3">
+      <div>
+        <h3>▶️ Začať / pokračovať</h3>
+        <div class="grid-2">
+          <button class="btn accent" id="btnStart">🚀 Spustiť Kap. 1</button>
+          <button class="btn" id="btnResume">🔁 Pokračovať z uloženého</button>
+        </div>
+        <p class="small">Progres sa ukladá v <span class="code">localStorage</span>. Môžete ho kedykoľvek vymazať tlačidlom <b>Reset</b>.</p>
+      </div>
+
+      <div>
+        <h3>🔗 Zdroje</h3>
+        <details>
+          <summary>📚 Zobraziť odkazy na zdroje</summary>
+          <ul>
+            <li>https://cs.wikipedia.org/wiki/Kvantov%C3%BD_po%C4%8D%C3%ADta%C4%8D – Kvantový počítač</li>
+            <li>https://cs.wikipedia.org/wiki/Qubit – Qubit</li>
+            <li>https://azure.microsoft.com/cs-cz/resources/cloud-computing-dictionary/what-is-a-qubit/ – Microsoft Azure: Čo je qubit?</li>
+            <li>https://nukib.gov.cz/download/publikace/podpurne_materialy/Utoky%20s%20vyuzitim%20kvantoveho%20pocitace%20mohou%20prolomit%20sousasne%20sifrovani%20resenim%20je%20vcasna%20a%20efektivni%20implementace%20novych%20standardu.pdf – NÚKIB: Kvantové útoky & PQC</li>
+            <li>https://www.securities.io/cs/let-s-volavkou-a-kondorem-nejnov%C4%9Bj%C5%A1%C3%AD-pokroky-v-kvantov%C3%BDch-po%C4%8D%C3%ADta%C4%8D%C3%ADch/ – Pokroky (IBM Heron/Condor)</li>
+            <li>https://kry-sa.sk/2024/09/13/aky-je-rozdiel-medzi-kvantovym-a-obycajnym-pocitacom-nahradia-kvantove-pocitace-bezne-pc/ – Rozdiely QC vs. klasické PC</li>
+            <li>https://decentcybersecurity.eu/sk/dopady-kvantovych-pocitov-na-spolocnost/ – Dopady QC</li>
+            <li>https://am-nas.vsb.cz/skomam/2023/prednasky/Lampart_SKOMAM_2023.pdf – VŠB: Základy QC (slidy)</li>
+          </ul>
+        </details>
+      </div>
+
+      <!-- UKÁŽKA CERTIFIKÁTU -->
+      <div>
+        <h3>🏅 Ukážka certifikátu</h3>
+        <p class="small">Pozrite si, ako bude vyzerať výsledný certifikát (demo údaje):</p>
+        <div class="grid-2">
+          <button id="btnPreviewCert" class="btn">🖼️ Zobraziť ukážku</button>
+          <button id="btnDownloadPreview" class="btn">⬇️ Stiahnuť ukážku</button>
+        </div>
+        <canvas id="certPreview" class="cert-canvas" width="800" height="520" style="margin-top:10px"></canvas>
+      </div>
+    </div>
+
+    <div class="hr"></div>
+    <h3>🗺️ Mapka kapitól</h3>
+    <div class="grid-4" id="chapGrid"></div>
+  </section>
+
+  <!-- TEÓRIA KAPITOLY -->
+  <section id="screenTheory" class="card hidden" role="region" aria-label="Teória kapitoly">
+    <div class="flex">
+      <h2 id="theoryTitle">📚 Kapitola</h2>
+      <span class="tag right" id="theoryTag">10 úloh</span>
+    </div>
+    <div id="theoryBody"></div>
+    <div class="hr"></div>
+    <h4>📘 Slovník pojmov (rýchle vysvetlenia)</h4>
+    <ul id="glossaryList" class="small"></ul>
+    <div class="nav">
+      <button class="btn" id="btnBackIntro">⬅️ Domov</button>
+      <button class="btn accent" id="btnStartChapter">Začať úlohy ➡️</button>
+    </div>
+  </section>
+
+  <!-- OTÁZKA -->
+  <section id="screenQuestion" class="card hidden" role="region" aria-label="Otázka">
+    <div class="flex">
+      <h2>🧩 Úloha <span id="qNum">1</span> / 40</h2>
+      <span class="right pill" id="qChapterChip">Kap. 1</span>
+    </div>
+    <div class="question" id="qText">Otázka…</div>
+    <div class="options" id="qOptions" role="group" aria-label="možnosti"></div>
+    <div class="feedback" id="qFeedback" aria-live="polite"></div>
+    <div class="nav">
+      <div class="flex">
+        <button class="btn" id="btnPrev">⬅️ Predchádzajúca</button>
+      </div>
+      <div class="flex right">
+        <button class="btn ok" id="btnAction">✅ Vyhodnotiť</button>
+      </div>
+    </div>
+    <p class="small">📌 Po prvom pokuse je otázka <b>uzamknutá</b> (možno si ju pozrieť, ale už nezmení skóre). Preskakovanie otázok je vypnuté.</p>
+  </section>
+
+  <!-- ZÁVER + CERTIFIKÁT -->
+  <section id="screenFinish" class="card hidden" role="region" aria-label="Záver kurzu">
+    <h2>🎉 Rekapitulácia</h2>
+    <p>Skóre: <b><span id="finalScore"></span>%</b> (správne <b id="finalRight"></b> z 40). </p>
+    <div id="certBlock" class="hidden">
+      <div class="notice">🧾 Gratulujeme – máte ≥ 80 %. Vyplňte údaje a stiahnite si PNG certifikát.</div>
+      <div class="grid-2">
+        <div>
+          <label class="small">Meno a priezvisko</label>
+          <input id="certName" class="inp" placeholder="Meno Priezvisko">
+        </div>
+        <div>
+          <label class="small">Dátum dokončenia (predvyplnený, editovateľný)</label>
+          <input id="certDate" class="inp" type="date">
+        </div>
+      </div>
+      <div class="center" style="margin-top:10px">
+        <button id="btnGenCert" class="btn ok">🖼️ Vygenerovať certifikát</button>
+      </div>
+      <canvas id="certCanvas" class="cert-canvas" width="1200" height="800" aria-label="plátno certifikátu"></canvas>
+      <div class="center">
+        <button id="btnDownload" class="btn accent">⬇️ Stiahnuť PNG</button>
+      </div>
+    </div>
+
+    <div id="noCertBlock" class="hidden notice">❗Na získanie certifikátu potrebujete aspoň 80 % správnych odpovedí. Môžete si kurz zopakovať od začiatku alebo z uloženého stavu.</div>
+
+    <div class="hr"></div>
+    <h3>🔗 Zdroje a referencie</h3>
+    <ul>
+      <li>https://cs.wikipedia.org/wiki/Kvantov%C3%BD_po%C4%8D%C3%ADta%C4%8D – Kvantový počítač</li>
+      <li>https://cs.wikipedia.org/wiki/Qubit – Qubit</li>
+      <li>https://azure.microsoft.com/cs-cz/resources/cloud-computing-dictionary/what-is-a-qubit/ – Microsoft Azure: Čo je qubit?</li>
+      <li>https://nukib.gov.cz/download/publikace/podpurne_materialy/Utoky%20s%20vyuzitim%20kvantoveho%20pocitace%20mohou%20prolomit%20sousasne%20sifrovani%20resenim%20je%20vcasna%20a%20efektivni%20implementace%20novych%20standardu.pdf – NÚKIB: Kvantové útoky & PQC</li>
+      <li>https://www.securities.io/cs/let-s-volavkou-a-kondorem-nejnov%C4%9Bj%C5%A1%C3%AD-pokroky-v-kvantov%C3%BDch-po%C4%8D%C3%ADta%C4%8D%C3%ADch/ – Pokroky (IBM Heron/Condor)</li>
+      <li>https://kry-sa.sk/2024/09/13/aky-je-rozdiel-medzi-kvantovym-a-obycajnym-pocitacom-nahradia-kvantove-pocitace-bezne-pc/ – Rozdiely QC vs. klasické PC</li>
+      <li>https://decentcybersecurity.eu/sk/dopady-kvantovych-pocitov-na-spolocnost/ – Dopady QC</li>
+      <li>https://am-nas.vsb.cz/skomam/2023/prednasky/Lampart_SKOMAM_2023.pdf – VŠB: Základy QC (slidy)</li>
+    </ul>
+
+    <div class="nav">
+      <button class="btn" id="btnFinishToIntro">🏠 Späť na Domov</button>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ==============
+   UTIL / THEME / FONT SCALE
+================*/
+const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
+const LS_KEYS={idx:'qc_currentIndex',ans:'qc_answers',unl:'qc_unlocked',theme:'qc_theme',fs:'qc_fontscale'};
+
+function setTheme(d){document.body.classList.toggle('dark',!!d);localStorage.setItem(LS_KEYS.theme,document.body.classList.contains('dark')?'1':'0')}
+function toggleTheme(){setTheme(!document.body.classList.contains('dark'))}
+(function initTheme(){if(localStorage.getItem(LS_KEYS.theme)==='1') setTheme(true)})()
+
+function applyFontScale(px){ document.documentElement.style.setProperty('--uifz', px+'px'); }
+function fontAdjust(delta){
+  const cur=parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const next=Math.max(14,Math.min(22,cur+delta));
+  applyFontScale(next); localStorage.setItem(LS_KEYS.fs,String(next));
+}
+(function initFont(){ const saved=parseFloat(localStorage.getItem(LS_KEYS.fs)||'0'); if(saved) applyFontScale(saved); })();
+
+/* ===========================
+   NORMALIZÁCIA TEXTU & ALIASES
+=========================== */
+function normalize(s){
+  return (s||'')
+    .toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'') /* odstráň diakritiku */
+    .replace(/[^a-z0-9]+/g,'') /* len alfanum */
+    .trim();
+}
+const TEXT_ALIASES={}; // naplní sa nižšie
+
+/* ===========================
+   TEÓRIA & SLOVNÍK (skrátene, podľa zadania)
+=========================== */
+const CHAPTERS=[
+  {
+    title:"Kap. 1 – Základy kvantového počítania ✨",
+    intro:`<p><b>Kvantové počítanie</b> využíva princípy kvantovej mechaniky – <b>superpozíciu</b>, <b>previazanie (entanglement)</b> a <b>interferenciu</b>. Qubit môže byť v stave 0, 1 alebo v oboch stavoch súčasne.</p><p><b>Prečo je to dôležité?</b> QC rieši úlohy prakticky neriešiteľné klasicky (simulácie molekúl, optimalizácia, kryptografia). Superpozícia + interferencia sú základ algoritmov <b>Shor</b> a <b>Grover</b>.</p>`,
+    glossary:[['Bit','Klasická jednotka – 0/1.'],['Qubit','Kvantová jednotka – superpozícia.'],['Superpozícia','Súčasná existencia stavov.'],['Entanglement','Prepojenosť qubitov.'],['Interferencia','Zosilnenie správnych ciest.']]
+  },
+  {
+    title:"Kap. 2 – Qubit a hardvér ⚙️",
+    intro:`<p><b>Qubit</b> má vlastnosti superpozície, previazania a interferencie. Realizácie: supravodivé obvody (IBM, Google), iónové pasce (IonQ), fotonické systémy (PsiQuantum). Výzvy: šum, kryogénika, korekcia chýb.</p>`,
+    glossary:[['Supravodivé','Qubity pri mK teplotách.'],['Iónové pasce','Qubity z iónov.'],['Fotonické','Qubity vo fotónoch.'],['Korekcia chýb','Redundancia na logický qubit.'],['Koherencia','Čas udržania stavu.']]
+  },
+  {
+    title:"Kap. 3 – Algoritmy 🧮",
+    intro:`<p><b>Shor</b> (faktorizácia), <b>Grover</b> (vyhľadávanie, kvadratické zrýchlenie), <b>QAOA</b> (optimalizácia), <b>VQE</b> (energie systémov). QFT je kľúč k Shorovi, orákulum je „čierna skrinka“ v Groverovi.</p>`,
+    glossary:[['Shor','Faktorizácia/log.'],['Grover','Vyhľadávanie.'],['QAOA','Variačný optimalizačný.'],['VQE','Variačný eigensolver.'],['QFT','Kľúč k Shorovi.']]
+  },
+  {
+    title:"Kap. 4 – Riziká a bankovníctvo 🛡️💳",
+    intro:`<p>Hrozby: Shor vs. RSA/ECDSA, potreba <b>PQC</b>. Časová os: 2025–2030 NISQ, 2030–2035 kvantová výhoda, po 2035 širšie nasadenie. Banky: migrácia na PQC, hybrid, QAOA na portfóliá, Grover pri fraud.</p>`,
+    glossary:[['PQC','Post-quantum krypto.'],['Hybrid','Klasická+PQC.'],['NISQ','Dnešné stroje.'],['Agility','Rýchla zmena algoritmov.'],['Use‑case','Konkrétne nasadenie.']]
+  }
+];
+
+/* ===========================
+   40 ÚLOH – presne podľa tvojho zoznamu
+=========================== */
+const QUESTIONS=[
+  // Kap. 1 (1–10)
+  {chapter:0,type:'mc',q:'Čo je superpozícia v kvantovom počítaní? 🌈',options:['Schopnosť qubitu byť v stave 0 a 1 súčasne.','Metóda na zníženie teploty kryostatu.','Protokol na prenos klasických bitov bez šumu.'],answer:0,explain:'Superpozícia je lineárna kombinácia |0⟩ a |1⟩.'},
+  {chapter:0,type:'tf',q:'Kvantové počítače nenahradia klasické, ale ich dopĺňajú.',answer:true,explain:'Vhodné na špecifické úlohy (simulácie, optimalizácia).'},
+  {chapter:0,type:'mc',q:'Ktoré tri pojmy sú základom QC? 🧭',options:['Superpozícia, previazanie, interferencia','Indexovanie, hashovanie, caching','Digitalizácia, paralelizácia, kompresia'],answer:0,explain:'Tieto tri javy umožňujú kvantovú výhodu.'},
+  {chapter:0,type:'text',q:'Ako sa volá kvantová jednotka informácie?',answerText:'qubit',explain:'Qubit je základná kvantová jednotka.'},
+  {chapter:0,type:'mc',q:'Čo je entanglement (previazanie)?',options:['Korelácia stavov dvoch alebo viacerých qubitov.','Zariadenie na generovanie svetla.','Chladniaca technika pri kryogenike.'],answer:0,explain:'Stav jedného ovplyvní rozdelenie výsledkov druhého.'},
+  {chapter:0,type:'tf',q:'Interferencia pomáha posilniť správne výsledky.',answer:true,explain:'Zvyšuje pravdepodobnosť správnych riešení.'},
+  {chapter:0,type:'mc',q:'Čo je kľúčovým cieľom QC dnes?',options:['Simulácie molekúl a materiálov.','Správa používateľských účtov v databáze.','Renderovanie 2D UI komponentov.'],answer:0,explain:'Kvantové simulácie sú prirodzený fit.'},
+  {chapter:0,type:'mc',q:'Čo sa stane pri meraní qubitu?',options:['Stav sa „zrúti“ na 0 alebo 1 podľa pravdepodobnosti.','Zmení sa na klasický bit navždy.','Zvýši sa jeho koherenčný čas.'],answer:0,explain:'Meranie spôsobí kolaps vlnovej funkcie.'},
+  {chapter:0,type:'tf',q:'NISQ označuje dnešnú éru šumivých zariadení stredného rozsahu.',answer:true,explain:'NISQ = Noisy Intermediate-Scale Quantum.'},
+  {chapter:0,type:'text',q:'Uveď skratku dnešnej éry kvantových zariadení (bez bodiek).',answerText:'nisq',explain:'Aktuálna fáza vývoja QC.'},
+
+  // Kap. 2 (11–20)
+  {chapter:1,type:'mc',q:'Ktorá platforma využíva zachytené ióny? ⚡',options:['Supravodivé obvody','Iónové pasce','Fotonické qubity'],answer:1,explain:'IonQ používa iónové pasce.'},
+  {chapter:1,type:'mc',q:'Ktorá výzva je najtypickejšia pri qubitoch?',options:['Šum a chybovosť, nutná korekcia chýb.','Nekompatibilita s C++.','Nemožnosť implementovať logické brány.'],answer:0,explain:'Qubity sú citlivé na šum.'},
+  {chapter:1,type:'tf',q:'Fotonické qubity typicky nevyžadujú kryogénne chladenie.',answer:true,explain:'Sľubné pre škálovanie.'},
+  {chapter:1,type:'text',q:'Ako nazveme stav, keď je qubit v kombinácii |0⟩ a |1⟩?',answerText:'superpozícia',explain:'Základ kvantového paralelizmu.'},
+  {chapter:1,type:'mc',q:'Čo je logický qubit?',options:['Kódovaná kombinácia viacerých fyzických qubitov s opravou chýb.','Fyzický qubit bez kalibrácie.','Qubit s vyššou frekvenciou hodinového signálu.'],answer:0,explain:'Korekcia chýb agreguje fyzické qubity.'},
+  {chapter:1,type:'tf',q:'Koherencia je čas udržania kvantového stavu.',answer:true,explain:'Dlhšia koherencia = viac operácií.'},
+  {chapter:1,type:'mc',q:'Ktorá dvojica „platforma – prístup“ je správne?',options:['IBM – supravodivé obvody; IonQ – iónové pasce','IBM – iónové pasce; IonQ – supravodivé obvody','IBM – fotonické; IonQ – spinové'],answer:0,explain:'Bežné rozdelenie.'},
+  {chapter:1,type:'mc',q:'Čo znamená NISQ?',options:['Zariadenia so šumom a stredným rozsahom qubitov.','Kódovací štandard pre prenášanie dát.','Nástroj na vizualizáciu Blochovej gule.'],answer:0,explain:'Praktická fáza QC.'},
+  {chapter:1,type:'tf',q:'Viac qubitov automaticky znamená vyššiu presnosť.',answer:false,explain:'Počet ≠ kvalita (fidelita, korekcia).'},
+  {chapter:1,type:'text',q:'Ako nazveme proces znižovania chýb pomocou redundancie?',answerText:'korekcia chýb',explain:'Kľúč ku škálovaniu.'},
+
+  // Kap. 3 (21–30)
+  {chapter:2,type:'mc',q:'Shorov algoritmus slúži najmä na… 🔐',options:['Faktorizáciu veľkých čísel','Komunikáciu cez kvantový internet','Komprimovanie videa'],answer:0,explain:'Ohrozuje RSA/ECDSA.'},
+  {chapter:2,type:'tf',q:'Groverov algoritmus poskytuje kvadratické zrýchlenie vyhľadávania.',answer:true,explain:'Z N na približne √N.'},
+  {chapter:2,type:'mc',q:'Ktorý algoritmus je hybridný a vhodný pre NISQ?',options:['QAOA','Rabin-Karp','RC4'],answer:0,explain:'Kvantový obvod + klasická optimalizácia.'},
+  {chapter:2,type:'text',q:'Skratka VQE znamená…',answerText:'vqe',explain:'Variational Quantum Eigensolver.'},
+  {chapter:2,type:'mc',q:'Grover je vhodný na…',options:['hľadanie v neusporiadanom priestore','rýchlu faktorizáciu','prevod medzi kódmi korekcie chýb'],answer:0,explain:'Vyžaduje orákulum.'},
+  {chapter:2,type:'tf',q:'QAOA možno použiť na portfóliovú optimalizáciu.',answer:true,explain:'Mapovanie na Isingov model.'},
+  {chapter:2,type:'mc',q:'Shor využíva kľúčový krok…',options:['kvantovú Fourierovu transformáciu (QFT)','radix sort','SHA-3'],answer:0,explain:'QFT umožní hľadanie periódy.'},
+  {chapter:2,type:'text',q:'Ako nazveme „čiernu skrinku“ v Groverovi?',answerText:'orákulum',explain:'Označí riešenie.'},
+  {chapter:2,type:'mc',q:'VQE je vhodné najmä pre…',options:['molekulové/chemické simulácie','vyhľadávanie v grafoch','šifrovanie diskov'],answer:0,explain:'Hľadá najnižšiu energiu.'},
+  {chapter:2,type:'order',q:'Usporiadaj kroky Grovera: init, orákulum, difúzia, meranie (napíš „1,2,3,4“).',answerOrder:'1,2,3,4',explain:'Štandardné poradie.'},
+
+  // Kap. 4 (31–40)
+  {chapter:3,type:'mc',q:'Aké je hlavné kryptografické riziko QC?',options:['Prelomenie RSA/ECDSA (Shor)','Zníženie výkonu GPU','Nárast latencie RAM'],answer:0,explain:'Shor útočí na faktorizáciu/diskrétny log.'},
+  {chapter:3,type:'tf',q:'PQC (post-quantum kryptografia) má byť odolná voči QC útokom.',answer:true,explain:'Navrhnutá proti Shor/Grover.'},
+  {chapter:3,type:'mc',q:'Aké nasadenie dáva zmysel pri migrácii na PQC?',options:['Hybridné (klasický + PQC)','Skrátiť dĺžku RSA kľúčov','Nechať všetko na TLS 1.2'],answer:0,explain:'Hybrid = lepšia kompatibilita.'},
+  {chapter:3,type:'text',q:'Ako sa volá dnešné obdobie praktického nasadenia QC? (skratka)',answerText:'nisq',explain:'Noisy Intermediate-Scale Quantum.'},
+  {chapter:3,type:'mc',q:'Príklad bankového use‑case pre QAOA?',options:['Optimalizácia portfólia/rizík','Zmena farby LED','Komprimácia logov'],answer:0,explain:'Kombinatorické optimalizácie.'},
+  {chapter:3,type:'tf',q:'Grover automaticky láme všetky hash funkcie.',answer:false,explain:'Len kvadratické zrýchlenie.'},
+  {chapter:3,type:'mc',q:'Ktorá časová os je realistická?',options:['2025–2030 NISQ/piloty; 2030–2035 kvantová výhoda; po 2035 širšie nasadenie','2025 úplné nahradenie klasických PC','Nikdy žiadne nasadenie'],answer:0,explain:'Zodpovedá očakávaniam.'},
+  {chapter:3,type:'text',q:'Ako nazveme prechod na nové kryptografické schémy? (2 slová)',answerText:'migrácia kryptografie',explain:'Crypto‑agility a prechod na PQC.'},
+  {chapter:3,type:'mc',q:'Ktorý prístup k bezpečnosti je vhodný?',options:['Kryptografická pružnosť (agility)','Hardcodovať algoritmus na 20 rokov','Ignorovať kryptografiu'],answer:0,explain:'Agility = rýchla adaptácia.'},
+  {chapter:3,type:'tf',q:'VQE je čisto klasický algoritmus bez kvantového obvodu.',answer:false,explain:'VQE je hybrid (kvantový obvod + klasika).'}
+];
+
+/* ===========
+   TEXT ALIASES – 10+ variantov pre textové úlohy
+=========== */
+(function buildAliases(){
+  const aliasMap = {
+    3: ['qubit','qbit','qu-bit','qu bit','kvantovybit','kvantovýbit','kvantovy bit','kvantový bit','quantumbit','q-bit','kubit','kubyt'],
+    9: ['nisq','n.i.s.q','noisyintermediatescalequantum','noisy intermediate scale quantum','noisyintermediate-scalequantum','era nisq','nisqera','nisqobdobie','noisyintermediate','noisy-intermediate-scale'],
+    13:['superpozicia','superpozícia','kvantovasuperpozicia','kvantová superpozícia','superposition','stavsuperpozicie','vsuperpozicii','superpoz','kvantovysuperpozicnystav','super-position'],
+    19:['korekciachyb','korekcia chyb','korekcia chýb','kvantovakorekciachyb','errorcorrection','quantumerrorcorrection','qec','oprava chyb','opravachyb','korekciakvantovychchyb'],
+    23:['vqe','variationalquantumeigensolver','variational quantum eigensolver','variacny kvantovy eigensolver','variacnykvantovyeigensolver','variacny kvantovy solver','kvantovyeigensolver','v-q-e','v q e','eigensolver'],
+    27:['orakulum','orákulum','oracle','kvantoveorakulum','kvantové orákulum','oracl','orakul','orakel','blackboxoracle','kvantoracle'],
+    33:['nisq','n.i.s.q','noisyintermediatescalequantum','noisy intermediate scale quantum','noisyintermediate-scalequantum','era nisq','nisqera','nisqobdobie','noisyintermediate','noisy-intermediate-scale'],
+    37:['migraciakryptografie','migrácia kryptografie','kryptografickamigracia','migracia na pqc','prechodnapqc','cryptoagilitymigration','cryptomigration','prechodkryptografie','pqc migration','postquantummigration','prechod na postkvantovu kryptografiu']
+  };
+  for(const [idx,arr] of Object.entries(aliasMap)){ TEXT_ALIASES[idx]=arr.map(normalize); }
+})();
+
+/* ===========
+   STAV & UI – striktne zamknuté kapitoly
+=========== */
+const screens={intro:$('#screenIntro'),theory:$('#screenTheory'),question:$('#screenQuestion'),finish:$('#screenFinish')};
+const bar=$('#bar'), statChip=$('#statChip');
+let currentIndex=0;
+let answers=Array(QUESTIONS.length).fill(null); // {user, correct, locked:true}
+let unlocked=[true,false,false,false]; // 🔒 len Kap.1 je odomknutá
+
+function loadUnlocked(){
+  const u=JSON.parse(localStorage.getItem(LS_KEYS.unl)||'[]');
+  if(Array.isArray(u)&&u.length===4) unlocked=u;
+}
+function saveUnlocked(){ localStorage.setItem(LS_KEYS.unl, JSON.stringify(unlocked)); }
+
+function recomputeScore(){
+  const r=answers.filter(a=>a&&a.correct===true).length;
+  const w=answers.filter(a=>a&&a.correct===false).length;
+  const done=r+w;
+  bar.style.width=Math.round(done/QUESTIONS.length*100)+'%';
+  const pctScore=Math.round((r/(r+w||1))*100);
+  statChip.textContent=`📊 Skóre: ${r}/${r+w} • ${pctScore}% • Krok ${currentIndex+1}/40`;
+  return {r,w,pctScore};
+}
+function saveProgress(){
+  localStorage.setItem(LS_KEYS.idx,String(currentIndex));
+  localStorage.setItem(LS_KEYS.ans,JSON.stringify(answers));
+  saveUnlocked();
+}
+function loadProgress(){
+  const i=parseInt(localStorage.getItem(LS_KEYS.idx)||'0',10);
+  const a=JSON.parse(localStorage.getItem(LS_KEYS.ans)||'[]');
+  if(!isNaN(i)) currentIndex=Math.min(Math.max(i,0),QUESTIONS.length-1);
+  if(Array.isArray(a)&&a.length===QUESTIONS.length) answers=a;
+  recomputeScore();
+}
+function resetProgress(){
+  currentIndex=0; answers=Array(QUESTIONS.length).fill(null);
+  unlocked=[true,false,false,false]; saveUnlocked();
+  localStorage.removeItem(LS_KEYS.idx); localStorage.removeItem(LS_KEYS.ans);
+  recomputeScore(); renderChapters(); showIntro();
+}
+function showOnly(el){Object.values(screens).forEach(s=>s.classList.add('hidden')); el.classList.remove('hidden');}
+function showIntro(){renderChapters(); showOnly(screens.intro)}
+function chapterOf(i){return QUESTIONS[i].chapter}
+function firstOfChapter(ch){return QUESTIONS.findIndex(q=>q.chapter===ch)}
+function lastOfChapter(ch){for(let i=QUESTIONS.length-1;i>=0;i--) if(QUESTIONS[i].chapter===ch) return i; return -1}
+
+function renderChapters(){
+  const grid=$('#chapGrid'); grid.innerHTML='';
+  for(let ch=0; ch<4; ch++){
+    const first=firstOfChapter(ch), last=lastOfChapter(ch);
+    const answered=answers.slice(first,last+1).filter(a=>a!==null).length;
+    const chip=document.createElement('div');
+    chip.className='chip'+(unlocked[ch]?'':' locked');
+    chip.innerHTML=`
+      <h4>${ch+1}. ${CHAPTERS[ch].title.replace(/Kap\.\s\d+\s–\s/,'')}</h4>
+      <p>${answered}/10 úloh • ${unlocked[ch]?'🔓 odomknutá':'🔒 zamknutá'}</p>
+      <div>
+        <button class="btn" ${unlocked[ch]?'':'disabled'} data-ch="${ch}" data-act="theory">📖 Čítať teóriu</button>
+        <button class="btn accent" ${unlocked[ch]?'':'disabled'} data-ch="${ch}" data-act="start">➡️ Začať úlohy</button>
+      </div>
+    `;
+    grid.appendChild(chip);
+  }
+  grid.querySelectorAll('button[data-ch]').forEach(btn=>{
+    btn.onclick=()=>{
+      const ch=parseInt(btn.dataset.ch,10);
+      if(!unlocked[ch]) return;
+      if(btn.dataset.act==='theory') showTheory(ch);
+      else { currentIndex=firstOfChapter(ch); saveProgress(); showQuestion(); }
+    }
+  });
+}
+
+/* TEÓRIA + SLOVNÍK */
+function showTheory(ch){
+  showOnly(screens.theory);
+  $('#theoryTitle').innerHTML=`📚 ${CHAPTERS[ch].title}`;
+  $('#theoryTag').textContent='10 úloh';
+  $('#theoryBody').innerHTML=CHAPTERS[ch].intro + `<div class="hr"></div><p class="small">Po kliknutí na „Začať úlohy“ dostanete 10 otázok tejto kapitoly. Preskakovanie je vypnuté.</p>`;
+  const gl=$('#glossaryList'); gl.innerHTML='';
+  CHAPTERS[ch].glossary.slice(0,5).forEach(([term,def])=>{
+    const li=document.createElement('li'); li.innerHTML=`<b>${term}:</b> ${def}`; gl.appendChild(li);
+  });
+  $('#btnStartChapter').onclick=()=>{currentIndex=firstOfChapter(ch); saveProgress(); showQuestion();}
+}
+
+/* OTÁZKY */
+function showQuestion(){
+  showOnly(screens.question);
+  const q=QUESTIONS[currentIndex];
+  $('#qNum').textContent=currentIndex+1;
+  $('#qChapterChip').textContent=`Kap. ${q.chapter+1}`;
+  $('#qText').textContent=q.q;
+  $('#qFeedback').textContent='';
+  const box=$('#qOptions'); box.innerHTML='';
+  const btnAction=$('#btnAction'); btnAction.textContent='✅ Vyhodnotiť'; btnAction.onclick=evalAndMaybeProceed; btnAction.disabled=false;
+
+  const already=answers[currentIndex]!=null;
+  if(q.type==='mc'||q.type==='tf'){
+    const opts=q.type==='tf'?['Pravda','Nepravda']:q.options;
+    opts.forEach((t,i)=>{
+      const label=document.createElement('label');
+      label.className='opt'+(already?' locked':'');
+      label.innerHTML=`<input type="radio" name="opt" value="${i}" ${already?'disabled':''}> ${t}`;
+      box.appendChild(label);
+    });
+    if(already){
+      const chosen=answers[currentIndex].user;
+      const input=box.querySelector(`input[value="${chosen}"]`); if(input) input.checked=true;
+    }
+  }else if(q.type==='text'){
+    const inp=document.createElement('input');
+    inp.className='inp'; inp.placeholder='Stlačte Enter alebo „Vyhodnotiť“'; inp.disabled=already;
+    if(already) inp.value=answers[currentIndex].user??'';
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter' && !answers[currentIndex]) evalAndMaybeProceed()});
+    box.appendChild(inp);
+  }else if(q.type==='order'){
+    const hint=document.createElement('div'); hint.className='small'; hint.innerHTML=`Zadajte poradie ako <span class="code">1,2,3,4</span>`;
+    const inp=document.createElement('input'); inp.className='inp'; inp.placeholder='1,2,3,4'; inp.disabled=already;
+    if(already) inp.value=answers[currentIndex].user??'';
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter' && !answers[currentIndex]) evalAndMaybeProceed()});
+    box.appendChild(hint); box.appendChild(inp);
+  }
+
+  if(already){
+    const expl=q.explain?` <span class="small">${q.explain}</span>`:'';
+    $('#qFeedback').innerHTML = answers[currentIndex].correct ? `✅ <span class="good">Správne.</span>${expl}` : `❌ <span class="bad">Nesprávne.</span>${expl}`;
+    lockUI();
+    btnAction.textContent = isChapterEnd(currentIndex) ? (isLastChapter(currentIndex)?'🏁 Záver':'🏠 Domov') : '➡️ Ďalšia';
+    btnAction.onclick = ()=> proceedAfterQuestion();
+  }
+  recomputeScore();
+}
+
+function lockUI(){
+  $$('#qOptions .opt input').forEach(i=>i.disabled=true);
+  $$('#qOptions .opt').forEach(o=>o.classList.add('locked'));
+}
+
+function evalAndMaybeProceed(){
+  if(answers[currentIndex]){ proceedAfterQuestion(); return; }
+  const q=QUESTIONS[currentIndex];
+  let correct=false, user=null;
+
+  if(q.type==='mc'||q.type==='tf'){
+    const sel=$('#qOptions input[type=radio]:checked');
+    if(!sel){ alert('Vyberte odpoveď.'); return; }
+    user=parseInt(sel.value,10); correct=(user===q.answer);
+  }else if(q.type==='text'){
+    const inp=$('#qOptions input'); let val=(inp.value||'').trim();
+    if(!val){ alert('Doplňte odpoveď.'); return; }
+    user=val;
+    const set = TEXT_ALIASES[currentIndex] || [];
+    const ok = set.includes(normalize(val));
+    correct = ok || (normalize(val)===normalize(q.answerText||''));
+  }else if(q.type==='order'){
+    const inp=$('#qOptions input'); const val=(inp.value||'').trim().replace(/\s+/g,'');
+    if(!val){ alert('Zadajte poradie.'); return; }
+    user=val; correct=(val===q.answerOrder);
+  }
+
+  answers[currentIndex]={user,correct,locked:true}; saveProgress(); lockUI();
+  const expl=q.explain?` <span class="small">${q.explain}</span>`:'';
+  $('#qFeedback').innerHTML = correct ? `✅ <span class="good">Správne!</span>${expl}` : `❌ <span class="bad">Nesprávne.</span>${expl}`;
+  recomputeScore();
+
+  const btnAction=$('#btnAction');
+  btnAction.textContent = isChapterEnd(currentIndex) ? (isLastChapter(currentIndex)?'🏁 Záver':'🏠 Domov') : '➡️ Ďalšia';
+  btnAction.onclick = ()=> proceedAfterQuestion();
+}
+
+function isChapterEnd(idx){ const ch=chapterOf(idx); return idx===lastOfChapter(ch); }
+function isLastChapter(idx){ return chapterOf(idx)===3; }
+
+function proceedAfterQuestion(){
+  const idx=currentIndex, ch=chapterOf(idx);
+  if(isChapterEnd(idx)){
+    if(ch<3){
+      unlocked[ch+1]=true; saveUnlocked(); // odomkni ďalšiu kapitolu po 10/10
+      renderChapters(); showIntro();
+      return;
+    }else{
+      finishCourse();
+      return;
+    }
+  }
+  currentIndex++; saveProgress(); showQuestion();
+}
+
+function prevQuestion(){
+  const ch=chapterOf(currentIndex);
+  if(currentIndex>firstOfChapter(ch)){ currentIndex--; saveProgress(); showQuestion(); }
+  else{ showIntro(); }
+}
+
+/* ===========
+   ZÁVER / CERTIFIKÁT + PREVIEW NA DOMOVEJ
+=========== */
+function finishCourse(){
+  showOnly(screens.finish);
+  const {r,w,pctScore}=recomputeScore();
+  $('#finalRight').textContent=r;
+  $('#finalScore').textContent=pctScore;
+  if(pctScore>=80){
+    $('#certBlock').classList.remove('hidden');
+    $('#noCertBlock').classList.add('hidden');
+    const d=new Date(); $('#certDate').value=d.toISOString().slice(0,10);
+  }else{
+    $('#certBlock').classList.add('hidden');
+    $('#noCertBlock').classList.remove('hidden');
+  }
+}
+function randID(n=20){const c='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'; let s=''; for(let i=0;i<n;i++) s+=c[Math.floor(Math.random()*c.length)]; return s}
+function renderCertOnCanvas(canvas,name,date,idLabel='ID certifikátu: '){
+  const x=canvas.getContext('2d');
+  const grad=x.createLinearGradient(0,0,canvas.width,canvas.height); grad.addColorStop(0,'#1f2937'); grad.addColorStop(1,'#0ea5e9');
+  x.fillStyle=grad; x.fillRect(0,0,canvas.width,canvas.height);
+  function circle(a,b,r,col,al=0.25){x.save();x.globalAlpha=al;x.fillStyle=col;x.beginPath();x.arc(a,b,r,0,Math.PI*2);x.fill();x.restore()}
+  circle(160,120,90,'#a78bfa',0.25); circle(canvas.width-140,150,120,'#22d3ee',0.18); circle(canvas.width-120,canvas.height-60,110,'#34d399',0.18);
+  x.strokeStyle='rgba(255,255,255,.7)'; x.lineWidth=4; x.strokeRect(30,30,canvas.width-60,canvas.height-60);
+  x.fillStyle='#fff'; x.font='bold 36px Segoe UI,system-ui,sans-serif'; x.fillText('🎓 CERTIFIKÁT O ABSOLVOVANÍ',80,110);
+  x.font='20px Segoe UI,system-ui,sans-serif'; x.fillText('Gratulujeme k absolvovaniu AI generovaného kurzu na tému',80,150);
+  x.font='bold 24px Segoe UI,system-ui,sans-serif'; x.fillText('Quantum computing',80,180);
+  x.font='18px Segoe UI,system-ui,sans-serif'; x.fillText('Meno a priezvisko:',80,230);
+  x.font='bold 28px Segoe UI,system-ui,sans-serif'; x.fillText(name,80,265);
+  x.font='18px Segoe UI,system-ui,sans-serif'; x.fillText('Dátum dokončenia: '+date,80,305);
+  x.fillText(idLabel+randID(20),80,335);
+  x.beginPath(); x.arc(canvas.width-140,canvas.height-100,50,0,Math.PI*2); x.fillStyle='#111827aa'; x.fill(); x.strokeStyle='#93c5fd'; x.lineWidth=3; x.stroke();
+  x.fillStyle='#fff'; x.font='bold 24px Segoe UI,system-ui,sans-serif'; x.fillText('QC',canvas.width-158,canvas.height-92);
+}
+function drawCertificate(){
+  const name=($('#certName').value||'').trim(); let date=($('#certDate').value||'').trim();
+  if(!name) return alert('Zadajte meno a priezvisko.'); if(!date){const d=new Date(); date=d.toISOString().slice(0,10)}
+  const c=$('#certCanvas'); renderCertOnCanvas(c,name,date);
+}
+function downloadPNG(canvas, filename){
+  const a=document.createElement('a'); a.download=filename; a.href=canvas.toDataURL('image/png'); a.click();
+}
+
+/* Preview – domovská */
+function previewCertificate(){
+  const c=$('#certPreview'); if(!c) return;
+  const d=new Date().toISOString().slice(0,10);
+  renderCertOnCanvas(c,'Meno Priezvisko (DEMO)',d,'ID (DEMO): ');
+}
+
+/* ===========
+   HANDLERY
+=========== */
+$('#btnTheme').onclick=toggleTheme;
+$('#btnFontUp').onclick=()=>fontAdjust(+1);
+$('#btnFontDown').onclick=()=>fontAdjust(-1);
+$('#btnReset').onclick=()=>{if(confirm('Vynulovať lokálny progres?')) resetProgress();};
+
+$('#btnStart').onclick=()=>{ showTheory(0) };
+$('#btnResume').onclick=()=>{ loadUnlocked(); loadProgress(); renderChapters(); showQuestion(); };
+$('#btnBackIntro').onclick=showIntro;
+$('#btnFinishToIntro').onclick=showIntro;
+$('#btnGenCert').onclick=drawCertificate;
+$('#btnDownload').onclick=()=>downloadPNG($('#certCanvas'),'certifikat_QC.png');
+$('#btnPrev').onclick=prevQuestion;
+$('#btnAction').onclick=evalAndMaybeProceed;
+
+/* Domov – ukážka certifikátu */
+$('#btnPreviewCert').onclick=previewCertificate;
+$('#btnDownloadPreview').onclick=()=>downloadPNG($('#certPreview'),'certifikat_QC_demo.png');
+
+/* init */
+loadUnlocked(); renderChapters(); showIntro(); recomputeScore();
+previewCertificate(); // predvykreslenie ukážky na Domov
+</script>
+</body>
+</html>
